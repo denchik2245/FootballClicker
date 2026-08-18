@@ -11,7 +11,7 @@
     { id: 'cm2', position: 'АП', role: 'ПОЛУЗАЩИТНИК', name: 'МЕССИШВИЛИ', x: 50, y: 55, hue: 44, skin: '#d89567', hair: '#15110e', mark: 'М', image: { folder: 'Messi', prefix: 'Messi' } },
     { id: 'cm3', position: 'ЦП', role: 'ПОЛУЗАЩИТНИК', name: 'БЕЛЛИГОЛОВ', x: 72, y: 49, hue: 258, skin: '#75432e', hair: '#d9b16f', mark: 'Б', image: { folder: 'bellingem', prefix: 'bellingem' } },
     { id: 'lw', position: 'ЛФ', role: 'НАПАДАЮЩИЙ', name: 'НЕЙМАРЫЧ', x: 24, y: 24, hue: 190, skin: '#c17d54', hair: '#f3c65d', mark: 'Н', image: { folder: 'neymar', prefix: 'neymar' } },
-    { id: 'st', position: 'НП', role: 'НАПАДАЮЩИЙ', name: 'РОНАЛДО ДЭП', x: 50, y: 17, hue: 8, skin: '#e1a275', hair: '#24130d', mark: 'Р', image: { folder: 'ronaldo', prefix: 'ronaldo' } },
+    { id: 'st', position: 'НП', role: 'НАПАДАЮЩИЙ', name: 'КРИШТИАНЫЧ', x: 50, y: 17, hue: 8, skin: '#e1a275', hair: '#24130d', mark: 'Р', image: { folder: 'ronaldo', prefix: 'ronaldo' } },
     { id: 'rw', position: 'ПФ', role: 'НАПАДАЮЩИЙ', name: 'МБАППЫЧ', x: 76, y: 24, hue: 104, skin: '#8c563e', hair: '#111111', mark: 'М', image: { folder: 'mbappe', prefix: 'mbappe' } }
   ];
 
