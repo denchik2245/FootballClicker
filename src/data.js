@@ -2,17 +2,17 @@
   'use strict';
 
   const players = [
-    { id: 'gk', position: 'ВР', role: 'ВРАТАРЬ', name: 'БУФФОНИЩЕ', x: 50, y: 89, hue: 52, skin: '#bd754c', hair: '#19120d', mark: 'Б' },
-    { id: 'lb', position: 'ЛЗ', role: 'ЗАЩИТНИК', name: 'РОБЕРТО КАРЛЫЧ', x: 18, y: 71, hue: 174, skin: '#9f5e3e', hair: '#0f1012', mark: 'К' },
-    { id: 'cb1', position: 'ЦЗ', role: 'ЗАЩИТНИК', name: 'ВАН ДАЙКСОН', x: 39, y: 74, hue: 18, skin: '#d39163', hair: '#6b321d', mark: 'Д' },
-    { id: 'cb2', position: 'ЦЗ', role: 'ЗАЩИТНИК', name: 'РАМОСИТО', x: 61, y: 74, hue: 282, skin: '#814b35', hair: '#18100c', mark: 'Р' },
-    { id: 'rb', position: 'ПЗ', role: 'ЗАЩИТНИК', name: 'ХАКИМИЧ', x: 82, y: 71, hue: 214, skin: '#e2a477', hair: '#b86b25', mark: 'Х' },
-    { id: 'cm1', position: 'ЦП', role: 'ПОЛУЗАЩИТНИК', name: 'КЕВИН ДЕ БЛИН', x: 28, y: 49, hue: 326, skin: '#a96743', hair: '#2c1712', mark: 'К' },
-    { id: 'cm2', position: 'АП', role: 'ПОЛУЗАЩИТНИК', name: 'МЕССИШВИЛИ', x: 50, y: 55, hue: 44, skin: '#d89567', hair: '#15110e', mark: 'М' },
-    { id: 'cm3', position: 'ЦП', role: 'ПОЛУЗАЩИТНИК', name: 'БЕЛЛИГОЛОВ', x: 72, y: 49, hue: 258, skin: '#75432e', hair: '#d9b16f', mark: 'Б' },
-    { id: 'lw', position: 'ЛФ', role: 'НАПАДАЮЩИЙ', name: 'ВИНИ ЖАР', x: 24, y: 24, hue: 190, skin: '#c17d54', hair: '#f3c65d', mark: 'В' },
-    { id: 'st', position: 'НП', role: 'НАПАДАЮЩИЙ', name: 'РОНАЛДО ДЭП', x: 50, y: 17, hue: 8, skin: '#e1a275', hair: '#24130d', mark: 'Р' },
-    { id: 'rw', position: 'ПФ', role: 'НАПАДАЮЩИЙ', name: 'МБАППЫЧ', x: 76, y: 24, hue: 104, skin: '#8c563e', hair: '#111111', mark: 'М' }
+    { id: 'gk', position: 'ВР', role: 'ВРАТАРЬ', name: 'АКИНФЕИЩЕ', x: 50, y: 89, hue: 52, skin: '#bd754c', hair: '#19120d', mark: 'А', image: { folder: 'akinfeev', prefix: 'akinfeev' } },
+    { id: 'lb', position: 'ЛЗ', role: 'ЗАЩИТНИК', name: 'ДЗЮБИНАТОР', x: 18, y: 71, hue: 174, skin: '#9f5e3e', hair: '#0f1012', mark: 'Д', image: { folder: 'dzuba', prefix: 'dzuba' } },
+    { id: 'cb1', position: 'ЦЗ', role: 'ЗАЩИТНИК', name: 'ЯМАЛИТО', x: 39, y: 74, hue: 18, skin: '#d39163', hair: '#6b321d', mark: 'Я', image: { folder: 'yamal', prefix: 'yamal' } },
+    { id: 'cb2', position: 'ЦЗ', role: 'ЗАЩИТНИК', name: 'КЕЙНЫЧ', x: 61, y: 74, hue: 282, skin: '#814b35', hair: '#18100c', mark: 'К', image: { folder: 'kane', prefix: 'kane' } },
+    { id: 'rb', position: 'ПЗ', role: 'ЗАЩИТНИК', name: 'АРШАВИНЬО', x: 82, y: 71, hue: 214, skin: '#e2a477', hair: '#b86b25', mark: 'А', image: { folder: 'arshavin', prefix: 'arshavin' } },
+    { id: 'cm1', position: 'ЦП', role: 'ПОЛУЗАЩИТНИК', name: 'ХОЛЛАНДЫЧ', x: 28, y: 49, hue: 326, skin: '#a96743', hair: '#2c1712', mark: 'Х', image: { folder: 'holland', prefix: 'holland' } },
+    { id: 'cm2', position: 'АП', role: 'ПОЛУЗАЩИТНИК', name: 'МЕССИШВИЛИ', x: 50, y: 55, hue: 44, skin: '#d89567', hair: '#15110e', mark: 'М', image: { folder: 'Messi', prefix: 'Messi' } },
+    { id: 'cm3', position: 'ЦП', role: 'ПОЛУЗАЩИТНИК', name: 'БЕЛЛИГОЛОВ', x: 72, y: 49, hue: 258, skin: '#75432e', hair: '#d9b16f', mark: 'Б', image: { folder: 'bellingem', prefix: 'bellingem' } },
+    { id: 'lw', position: 'ЛФ', role: 'НАПАДАЮЩИЙ', name: 'НЕЙМАРЫЧ', x: 24, y: 24, hue: 190, skin: '#c17d54', hair: '#f3c65d', mark: 'Н', image: { folder: 'neymar', prefix: 'neymar' } },
+    { id: 'st', position: 'НП', role: 'НАПАДАЮЩИЙ', name: 'РОНАЛДО ДЭП', x: 50, y: 17, hue: 8, skin: '#e1a275', hair: '#24130d', mark: 'Р', image: { folder: 'ronaldo', prefix: 'ronaldo' } },
+    { id: 'rw', position: 'ПФ', role: 'НАПАДАЮЩИЙ', name: 'МБАППЫЧ', x: 76, y: 24, hue: 104, skin: '#8c563e', hair: '#111111', mark: 'М', image: { folder: 'mbappe', prefix: 'mbappe' } }
   ];
 
   // goal — реальное количество обычных кликов до следующей ступени.

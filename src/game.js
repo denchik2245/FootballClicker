@@ -24,7 +24,11 @@
   let adaptiveBotTimers = [];
   let achievementTimer = null;
   let nameResizeFrame = null;
-  const SIX_SEVEN_AUDIO_PATH = window.F67_AUDIO?.sixSeven || '';
+  let eventAudio = null;
+  let lastEventTrackIndex = -1;
+  const SIX_SEVEN_AUDIO_TRACKS = Array.isArray(window.F67_AUDIO?.sixSevenTracks)
+    ? window.F67_AUDIO.sixSevenTracks.filter(Boolean)
+    : [window.F67_AUDIO?.sixSeven].filter(Boolean);
 
   function todayKey() {
     const now = new Date();
@@ -41,6 +45,7 @@
       matchesWon: 0,
       boostUntil: 0,
       soundOn: true,
+      event67On: true,
       tutorialDone: false,
       unlockedAchievements: [],
       lastDaily: todayKey(),
@@ -59,6 +64,7 @@
     clean.matchesWon = Math.max(0, Number(raw.matchesWon) || 0);
     clean.boostUntil = Math.max(0, Number(raw.boostUntil) || 0);
     clean.soundOn = raw.soundOn !== false;
+    clean.event67On = raw.event67On !== false;
     clean.tutorialDone = Boolean(raw.tutorialDone);
     clean.unlockedAchievements = Array.isArray(raw.unlockedAchievements)
       ? raw.unlockedAchievements.filter((id) => DATA.achievements.some((achievement) => achievement.id === id))
@@ -83,16 +89,16 @@
   function cacheElements() {
     [
       'game', 'players', 'pitch', 'teamPower', 'leagueBadge', 'leagueName', 'matchTarget', 'selectedAvatar',
-      'selectedPosition', 'selectedName', 'selectedTier', 'selectedRating', 'progressLabel', 'progressCurrent',
-      'progressGoal', 'progressFill', 'rewardButton', 'matchButton', 'matchButtonHint', 'soundButton', 'settingsButton',
+      'selectedPosition', 'selectedName', 'selectedRating', 'progressLabel', 'progressCurrent',
+      'progressGoal', 'progressFill', 'rewardButton', 'matchButton', 'matchButtonHint', 'settingsButton',
       'tapsToFever', 'feverProgress', 'tutorial', 'tapBurstLayer', 'boostPill', 'boostTimer', 'feverOverlay',
       'toastLayer', 'modalBackdrop', 'evolutionModal', 'evolutionAvatar', 'evolutionTitle', 'evolutionTier',
       'evolutionRating', 'evolutionContinue', 'matchModal', 'matchTitle', 'periodNumber', 'matchScore',
       'periodTimer', 'playerClicks', 'botClicks', 'botName', 'matchBallButton', 'matchCountdown', 'duelMeterFill',
       'matchComment', 'matchContinue', 'dailyModal', 'dailyClaim', 'settingsModal', 'settingsSoundButton',
-      'settingsSoundValue', 'resetProgressButton', 'resetConfirm', 'resetCancelButton', 'resetConfirmButton',
-      'settingsCloseButton', 'leagueRoad', 'nextTierText', 'playerPath', 'achievementCount', 'achievementBadges',
-      'achievementPopup', 'achievementPopupIcon', 'achievementPopupName', 'achievementPopupText', 'botPace',
+      'settingsSoundValue', 'settingsEventButton', 'settingsEventValue', 'resetProgressButton', 'resetConfirm',
+      'resetCancelButton', 'resetConfirmButton', 'settingsCloseButton', 'leagueRoad', 'playerPath', 'achievementCount', 'achievementBadges',
+      'achievementPopup', 'achievementPopupIcon', 'achievementPopupName', 'achievementPopupText',
       'cupCelebration', 'loadingScreen'
     ].forEach((id) => { els[id] = document.getElementById(id); });
   }
@@ -134,15 +140,17 @@
     button.style.setProperty('--skin', player.skin);
     button.style.setProperty('--hair', player.hair);
     button.innerHTML = `
-      <span class="player-figure" aria-hidden="true">
-        <span class="player-head"></span>
-        <span class="player-jersey"><span class="player-mark">${player.mark}</span></span>
-        <span class="player-legs"></span>
+      <span class="player-art player-visual" aria-hidden="true">
+        <img class="player-image" alt="" draggable="false" />
+        <span class="player-placeholder">
+          <b class="player-placeholder__mark">${player.mark}</b>
+          <small>СКОРО</small>
+        </span>
       </span>
       <span class="player-rating">42</span>
       <span class="player-mini-progress"><i></i><b>50</b></span>
-      <span class="player-position">${player.position}</span>
     `;
+    styleAvatar(button.querySelector('.player-art'), player, 0);
     button.addEventListener('click', (event) => handlePlayerClick(player.id, event.clientX, event.clientY));
     return button;
   }
@@ -152,11 +160,64 @@
     DATA.players.forEach((player) => els.players.appendChild(createPlayerToken(player)));
   }
 
+  function getPlayerImagePath(player, tierIndex) {
+    const asset = player.image;
+    if (!asset?.folder || !asset?.prefix) return '';
+    const folder = encodeURIComponent(asset.folder);
+    const file = encodeURIComponent(`${asset.prefix}${tierIndex + 1}.png`);
+    return `./image/${folder}/${file}`;
+  }
+
+  function ensurePlayerVisual(element, player) {
+    let image = element.querySelector('.player-image');
+    if (!image) {
+      image = document.createElement('img');
+      image.className = 'player-image';
+      image.alt = '';
+      image.draggable = false;
+      element.appendChild(image);
+    }
+
+    let placeholder = element.querySelector('.player-placeholder');
+    if (!placeholder) {
+      placeholder = document.createElement('span');
+      placeholder.className = 'player-placeholder';
+      placeholder.innerHTML = '<b class="player-placeholder__mark"></b><small>СКОРО</small>';
+      element.appendChild(placeholder);
+    }
+
+    placeholder.querySelector('.player-placeholder__mark').textContent = player.mark;
+    return image;
+  }
+
   function styleAvatar(element, player, tierIndex) {
+    element.classList.add('player-visual');
     element.style.setProperty('--hue', player.hue);
     element.style.setProperty('--skin', player.skin);
     element.style.setProperty('--hair', player.hair);
     element.dataset.mark = tierIndex === MAX_TIER ? '♛' : player.mark;
+
+    const image = ensurePlayerVisual(element, player);
+    element.querySelector('.player-placeholder__mark').textContent = tierIndex === MAX_TIER ? '♛' : player.mark;
+    element.dataset.visualTier = DATA.tiers[tierIndex].id;
+    const path = getPlayerImagePath(player, tierIndex);
+    element.classList.remove('has-player-image');
+
+    image.onload = () => {
+      if (element.dataset.imagePath === path) element.classList.add('has-player-image');
+    };
+    image.onerror = () => {
+      if (element.dataset.imagePath === path) element.classList.remove('has-player-image');
+    };
+
+    element.dataset.imagePath = path;
+    if (!path) {
+      image.removeAttribute('src');
+      return;
+    }
+
+    if (image.getAttribute('src') !== path) image.src = path;
+    if (image.complete && image.naturalWidth > 0) element.classList.add('has-player-image');
   }
 
   function fitNameToWidth(element, minimumSize = 22) {
@@ -189,9 +250,12 @@
   function renderRoster() {
     els.players.querySelectorAll('.player-token').forEach((token) => {
       const id = token.dataset.playerId;
+      const player = getPlayerData(id);
+      const tierIndex = state.players[id].tier;
       const tier = DATA.tiers[state.players[id].tier];
       token.classList.toggle('is-selected', id === state.selectedId);
       token.dataset.tier = tier.id;
+      styleAvatar(token.querySelector('.player-art'), player, tierIndex);
       token.querySelector('.player-rating').textContent = tier.rating;
       const miniProgress = token.querySelector('.player-mini-progress');
       const miniFill = miniProgress.querySelector('i');
@@ -220,43 +284,68 @@
     styleAvatar(els.selectedAvatar, player, playerState.tier);
     els.selectedPosition.textContent = player.role;
     setFittedName(els.selectedName, player.name, 22);
-    els.selectedTier.textContent = tier.name;
     els.selectedRating.textContent = tier.rating;
     els.progressLabel.textContent = isMax ? 'МАКСИМАЛЬНЫЙ УРОВЕНЬ' : 'КЛИКИ ДО УЛУЧШЕНИЯ';
     els.progressCurrent.textContent = isMax ? '★' : Math.floor(progress);
     els.progressGoal.textContent = isMax ? '★' : goal;
     els.progressFill.style.width = `${(progress / goal) * 100}%`;
-    if (isMax) {
-      els.nextTierText.textContent = 'ПУТЬ ЗАВЕРШЁН — ФУТБОЛИСТ СТАЛ ЛЕГЕНДОЙ';
-    } else {
-      const nextTier = DATA.tiers[playerState.tier + 1];
-      els.nextTierText.textContent = `СЛЕДУЮЩИЙ УРОВЕНЬ: ${nextTier.name} · ОСТАЛОСЬ ${Math.max(0, goal - progress)}`;
-    }
     renderPlayerPath(playerState.tier);
   }
 
-  function renderPlayerPath(currentTier) {
-    els.playerPath.textContent = '';
-    DATA.tiers.forEach((tier, index) => {
-      const step = document.createElement('span');
-      step.className = 'player-path__step';
-      step.classList.toggle('is-done', index < currentTier);
-      step.classList.toggle('is-current', index === currentTier);
-      step.textContent = tier.name;
-      els.playerPath.appendChild(step);
+  function centerScrollerItem(container, item) {
+    window.requestAnimationFrame(() => {
+      const target = item.offsetLeft - (container.clientWidth - item.offsetWidth) / 2;
+      container.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
     });
   }
 
+  function renderPlayerPath(currentTier) {
+    if (els.playerPath.children.length !== DATA.tiers.length) {
+      els.playerPath.textContent = '';
+      DATA.tiers.forEach((tier) => {
+        const step = document.createElement('span');
+        step.className = 'player-path__step';
+        step.textContent = tier.name;
+        els.playerPath.appendChild(step);
+      });
+    }
+
+    const steps = [...els.playerPath.children];
+    steps.forEach((step, index) => {
+      step.classList.toggle('is-done', index < currentTier);
+      step.classList.toggle('is-current', index === currentTier);
+    });
+
+    if (els.playerPath.dataset.currentTier !== String(currentTier)) {
+      els.playerPath.dataset.currentTier = String(currentTier);
+      centerScrollerItem(els.playerPath, steps[currentTier]);
+    }
+  }
+
   function renderLeagueRoad() {
-    els.leagueRoad.textContent = '';
+    if (els.leagueRoad.children.length !== DATA.leagues.length) {
+      els.leagueRoad.textContent = '';
+      DATA.leagues.forEach(() => {
+        const item = document.createElement('div');
+        item.className = 'league-road__item';
+        item.innerHTML = '<b></b><span></span>';
+        els.leagueRoad.appendChild(item);
+      });
+    }
+
+    const items = [...els.leagueRoad.children];
     DATA.leagues.forEach((league, index) => {
-      const item = document.createElement('div');
-      item.className = 'league-road__item';
+      const item = items[index];
       item.classList.toggle('is-done', index < state.leagueIndex);
       item.classList.toggle('is-current', index === state.leagueIndex);
-      item.innerHTML = `<b>${index < state.leagueIndex ? '✓' : index + 1}</b><span>${league.name}</span>`;
-      els.leagueRoad.appendChild(item);
+      item.querySelector('b').textContent = index < state.leagueIndex ? '✓' : index + 1;
+      item.querySelector('span').textContent = league.name;
     });
+
+    if (els.leagueRoad.dataset.currentLeague !== String(state.leagueIndex)) {
+      els.leagueRoad.dataset.currentLeague = String(state.leagueIndex);
+      centerScrollerItem(els.leagueRoad, items[state.leagueIndex]);
+    }
   }
 
   function renderAchievements() {
@@ -283,6 +372,7 @@
     if (league.target === null) {
       els.matchTarget.textContent = '★';
       els.matchButton.disabled = true;
+      els.matchButtonHint.hidden = false;
       els.matchButtonHint.textContent = 'ВЫ — ЧЕМПИОНЫ!';
       return;
     }
@@ -290,14 +380,15 @@
     const ready = power >= league.target;
     els.matchTarget.textContent = Math.max(0, league.target - power);
     els.matchButton.disabled = !ready;
-    els.matchButtonHint.textContent = ready ? `ПРОТИВ БОТА «${league.botName}»` : `НУЖНО ${league.target} СИЛЫ`;
+    els.matchButtonHint.hidden = ready;
+    els.matchButtonHint.textContent = ready ? '' : `НУЖНО ${league.target} СИЛЫ`;
   }
 
   function renderCounters() {
     const eventProgress = state.totalTaps % EVENT_EVERY;
     const remaining = eventProgress === 0 && state.totalTaps > 0 ? EVENT_EVERY : EVENT_EVERY - eventProgress;
-    els.tapsToFever.textContent = remaining;
-    els.feverProgress.style.width = `${(eventProgress / EVENT_EVERY) * 100}%`;
+    els.tapsToFever.textContent = state.event67On ? remaining : 'ВЫКЛ';
+    els.feverProgress.style.width = state.event67On ? `${(eventProgress / EVENT_EVERY) * 100}%` : '0%';
 
     const boostLeft = Math.max(0, state.boostUntil - Date.now());
     els.boostPill.hidden = boostLeft <= 0;
@@ -306,9 +397,10 @@
       els.boostTimer.textContent = `0:${String(seconds).padStart(2, '0')}`;
     }
 
-    els.soundButton.classList.toggle('is-muted', !state.soundOn);
-    els.soundButton.setAttribute('aria-label', state.soundOn ? 'Выключить звук' : 'Включить звук');
     els.settingsSoundValue.textContent = state.soundOn ? 'ВКЛЮЧЁН' : 'ВЫКЛЮЧЕН';
+    els.settingsEventValue.textContent = state.event67On ? 'ВКЛЮЧЕНО' : 'ВЫКЛЮЧЕНО';
+    els.settingsEventButton.classList.toggle('is-off', !state.event67On);
+    els.settingsEventButton.setAttribute('aria-pressed', String(state.event67On));
   }
 
   function render() {
@@ -379,7 +471,7 @@
     checkAchievements();
     save(Boolean(upgrade));
 
-    if (state.totalTaps % EVENT_EVERY === 0) {
+    if (state.event67On && state.totalTaps % EVENT_EVERY === 0) {
       playEvent67();
     } else if (upgrade) {
       showEvolution(playerId, upgrade.tier);
@@ -404,7 +496,7 @@
   }
 
   function playEvent67() {
-    if (eventPlaying) return;
+    if (eventPlaying || !state.event67On) return;
     eventPlaying = true;
     els.feverOverlay.hidden = false;
     els.feverOverlay.classList.remove('is-playing');
@@ -416,6 +508,7 @@
 
     window.setTimeout(() => {
       const upgrade = applyTraining(state.selectedId, 7);
+      stopEventMusic();
       els.feverOverlay.hidden = true;
       els.feverOverlay.classList.remove('is-playing');
       eventPlaying = false;
@@ -427,14 +520,36 @@
     }, EVENT_DURATION);
   }
 
+  function stopEventMusic() {
+    if (!eventAudio) return;
+    eventAudio.pause();
+    eventAudio.currentTime = 0;
+    eventAudio = null;
+  }
+
   function playSixSevenAudio() {
-    if (!SIX_SEVEN_AUDIO_PATH) {
+    stopEventMusic();
+    if (!state.soundOn || !SIX_SEVEN_AUDIO_TRACKS.length) {
       playSound('event');
       return;
     }
-    const audio = new Audio(SIX_SEVEN_AUDIO_PATH);
-    audio.volume = state.soundOn ? 0.9 : 0;
-    audio.play().catch(() => playSound('event'));
+
+    let trackIndex = Math.floor(Math.random() * SIX_SEVEN_AUDIO_TRACKS.length);
+    if (SIX_SEVEN_AUDIO_TRACKS.length > 1 && trackIndex === lastEventTrackIndex) {
+      trackIndex = (trackIndex + 1) % SIX_SEVEN_AUDIO_TRACKS.length;
+    }
+    lastEventTrackIndex = trackIndex;
+
+    const audio = new Audio(SIX_SEVEN_AUDIO_TRACKS[trackIndex]);
+    eventAudio = audio;
+    audio.volume = 0.9;
+    audio.addEventListener('ended', () => {
+      if (eventAudio === audio) eventAudio = null;
+    }, { once: true });
+    audio.play().catch(() => {
+      if (eventAudio === audio) eventAudio = null;
+      playSound('event');
+    });
   }
 
   function checkAchievements() {
@@ -657,7 +772,13 @@
 
   function updateMatchDisplay() {
     if (!matchSession) return;
-    els.periodNumber.textContent = `${matchSession.period} / 2`;
+    if (matchSession.period <= 2) {
+      els.periodNumber.textContent = `${matchSession.period} / 2`;
+    } else if (matchSession.period <= 4) {
+      els.periodNumber.textContent = `ДОП. ${matchSession.period - 2} / 2`;
+    } else {
+      els.periodNumber.textContent = 'РЕШАЮЩИЙ';
+    }
     els.matchScore.textContent = `${matchSession.playerGoals} : ${matchSession.botGoals}`;
     els.playerClicks.textContent = matchSession.playerClicks;
     els.botClicks.textContent = matchSession.botClicks;
@@ -665,9 +786,22 @@
     const total = matchSession.playerClicks + matchSession.botClicks;
     const playerShare = total === 0 ? 50 : Math.round((matchSession.playerClicks / total) * 100);
     els.duelMeterFill.style.width = `${playerShare}%`;
-    const elapsed = Math.max(0.1, (PERIOD_DURATION - Math.max(0, matchSession.periodEndsAt - Date.now())) / 1000);
-    const botPace = matchSession.running ? matchSession.botClicks / elapsed : 0;
-    els.botPace.textContent = `ТЕМП ${botPace.toFixed(1)}/С`;
+  }
+
+  function offerNextPeriod(buttonText, commentText = '') {
+    if (commentText) els.matchComment.textContent = commentText;
+    els.matchContinue.textContent = buttonText;
+    els.matchContinue.hidden = false;
+  }
+
+  function getNextMatchAction(session) {
+    const scoreIsTied = session.playerGoals === session.botGoals;
+    if (session.period < 2) return 'SECOND_REGULATION_PERIOD';
+    if (session.period === 2 && scoreIsTied) return 'FIRST_EXTRA_PERIOD';
+    if (session.period === 3) return 'SECOND_EXTRA_PERIOD';
+    if (session.period === 4 && scoreIsTied) return 'DECIDING_PERIOD';
+    if (session.period >= 5 && scoreIsTied) return 'REPLAY_DECIDING_PERIOD';
+    return 'FINISH_MATCH';
   }
 
   function finishPeriod() {
@@ -678,22 +812,53 @@
     els.matchBallButton.disabled = true;
     els.periodTimer.textContent = '0.0';
 
-    const playerWon = matchSession.playerClicks >= matchSession.botClicks;
-    if (playerWon) {
+    if (matchSession.playerClicks > matchSession.botClicks) {
       matchSession.playerGoals += 1;
       els.matchComment.textContent = `ТАЙМ ЗА ТОБОЙ! ${matchSession.playerClicks} : ${matchSession.botClicks}`;
       playSound('goal');
-    } else {
+    } else if (matchSession.playerClicks < matchSession.botClicks) {
       matchSession.botGoals += 1;
       els.matchComment.textContent = `БОТ ЗАБРАЛ ТАЙМ! ${matchSession.playerClicks} : ${matchSession.botClicks}`;
       playSound('lose');
+    } else {
+      els.matchComment.textContent = `НИЧЬЯ В ТАЙМЕ! ${matchSession.playerClicks} : ${matchSession.botClicks}`;
+      playSound('whistle');
     }
     updateMatchDisplay();
     els.periodTimer.textContent = '0.0';
 
-    if (matchSession.period < 2) {
-      els.matchContinue.textContent = 'ВТОРОЙ ТАЙМ';
-      els.matchContinue.hidden = false;
+    const nextAction = getNextMatchAction(matchSession);
+    if (nextAction === 'SECOND_REGULATION_PERIOD') {
+      offerNextPeriod('ВТОРОЙ ТАЙМ');
+      return;
+    }
+
+    if (nextAction === 'FIRST_EXTRA_PERIOD') {
+      offerNextPeriod(
+        'ДОП. ВРЕМЯ · 1-Й ТАЙМ',
+        `НИЧЬЯ ${matchSession.playerGoals}:${matchSession.botGoals} — ИГРАЕМ ЕЩЁ 2 ТАЙМА!`
+      );
+      return;
+    }
+
+    if (nextAction === 'SECOND_EXTRA_PERIOD') {
+      offerNextPeriod('ДОП. ВРЕМЯ · 2-Й ТАЙМ');
+      return;
+    }
+
+    if (nextAction === 'DECIDING_PERIOD') {
+      offerNextPeriod(
+        'РЕШАЮЩИЙ ТАЙМ',
+        `СНОВА НИЧЬЯ ${matchSession.playerGoals}:${matchSession.botGoals} — НУЖЕН РЕШАЮЩИЙ ТАЙМ!`
+      );
+      return;
+    }
+
+    if (nextAction === 'REPLAY_DECIDING_PERIOD') {
+      offerNextPeriod(
+        'ПЕРЕИГРАТЬ РЕШАЮЩИЙ ТАЙМ',
+        'РЕШАЮЩИЙ ТАЙМ ЗАКОНЧИЛСЯ ВНИЧЬЮ — ИГРАЕМ ЕЩЁ РАЗ!'
+      );
       return;
     }
 
@@ -774,9 +939,12 @@
 
   function resetProgress() {
     const soundOn = state.soundOn;
+    const event67On = state.event67On;
     state = createDefaultState();
     state.soundOn = soundOn;
+    state.event67On = event67On;
     eventPlaying = false;
+    stopEventMusic();
     matchSession = null;
     clearMatchTimers();
     els.feverOverlay.hidden = true;
@@ -847,14 +1015,20 @@
     save(true);
   }
 
+  function toggleEvent67() {
+    state.event67On = !state.event67On;
+    renderCounters();
+    save(true);
+  }
+
   function bindEvents() {
     els.rewardButton.addEventListener('click', activateBoost);
     els.matchButton.addEventListener('click', startMatch);
     els.matchBallButton.addEventListener('click', handleMatchBallClick);
     els.matchContinue.addEventListener('click', handleMatchContinue);
-    els.soundButton.addEventListener('click', toggleSound);
     els.settingsButton.addEventListener('click', openSettings);
     els.settingsSoundButton.addEventListener('click', toggleSound);
+    els.settingsEventButton.addEventListener('click', toggleEvent67);
     els.resetProgressButton.addEventListener('click', askReset);
     els.resetCancelButton.addEventListener('click', cancelReset);
     els.resetConfirmButton.addEventListener('click', resetProgress);

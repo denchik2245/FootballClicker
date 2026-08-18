@@ -7,11 +7,11 @@
     <meta name="description" content="Команда 67 — прокачай 11 футболистов и доберись до Космической лиги." />
     <title>Команда 67</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚽</text></svg>" />
-    <link rel="stylesheet" href="./styles.css?v=8" />
-    <script defer src="./src/data.js?v=9"></script>
+    <link rel="stylesheet" href="./styles.css?v=21" />
+    <script defer src="./src/data.js?v=11"></script>
     <script defer src="./src/yandex.js?v=1"></script>
-    <script defer src="./src/audio.js?v=1"></script>
-    <script defer src="./src/game.js?v=8"></script>
+    <script defer src="./src/audio.js?v=2"></script>
+    <script defer src="./src/game.js?v=14"></script>
   </head>
   <body>
     <div class="noise" aria-hidden="true"></div>
@@ -19,9 +19,8 @@
     <main id="game" class="game-shell is-loading" aria-label="Команда 67">
       <header class="topbar">
         <div class="brand-lockup" aria-label="Команда 67">
-          <div class="brand-ball" aria-hidden="true">⚽</div>
+          <div class="brand-ball" aria-hidden="true"><img src="./image/logo.png" alt="" /></div>
           <div>
-            <span class="brand-kicker">ФУТБОЛЬНЫЙ КЛИКЕР</span>
             <h1><span>КОМАНДА</span> <b>67</b></h1>
           </div>
         </div>
@@ -31,10 +30,6 @@
             <span>СИЛА</span>
             <strong id="teamPower">0</strong>
           </div>
-          <button id="soundButton" class="icon-button" type="button" aria-label="Выключить звук" title="Звук">
-            <span class="sound-on" aria-hidden="true">♪</span>
-            <span class="sound-off" aria-hidden="true">×</span>
-          </button>
           <button id="settingsButton" class="icon-button" type="button" aria-label="Настройки" title="Настройки">⚙</button>
         </div>
       </header>
@@ -82,12 +77,11 @@
           <div class="selected-card">
             <div id="selectedAvatar" class="selected-avatar" aria-hidden="true"></div>
             <div class="selected-info">
-              <span id="selectedPosition" class="position-label">НАПАДАЮЩИЙ</span>
-              <h2 id="selectedName">РАКЕТА</h2>
-              <div class="tier-line">
-                <span id="selectedTier">НОВИЧОК</span>
+              <div class="selected-meta">
+                <span id="selectedPosition" class="position-label">НАПАДАЮЩИЙ</span>
                 <span class="rating-flag"><small>РЕЙТИНГ</small><b id="selectedRating">42</b></span>
               </div>
+              <h2 id="selectedName">РАКЕТА</h2>
             </div>
           </div>
 
@@ -100,7 +94,6 @@
               <div id="progressFill" class="progress-fill"></div>
               <div id="progressMarker" class="progress-marker">67</div>
             </div>
-            <div id="nextTierText" class="next-tier-text">СЛЕДУЮЩИЙ УРОВЕНЬ: ЛЮБИТЕЛЬ · ОСТАЛОСЬ 50</div>
           </div>
 
           <div id="playerPath" class="player-path" aria-label="Путь развития футболиста"></div>
@@ -118,7 +111,7 @@
 
           <div class="action-row">
             <button id="rewardButton" class="secondary-button secondary-button--ad" type="button">
-              <span class="ad-icon" aria-hidden="true">▶</span>
+              <span class="ad-icon" aria-hidden="true"></span>
               <span><strong>×2 К КЛИКАМ</strong><small>НА 30 СЕКУНД ЗА РЕКЛАМУ</small></span>
             </button>
             <div class="training-hint"><span>☝</span><strong>ПРОКАЧКА</strong><small>НАЖИМАЙ ПРЯМО НА ФУТБОЛИСТОВ</small></div>
@@ -149,7 +142,10 @@
         <div class="fever-rays" aria-hidden="true"></div>
         <div class="fever-content">
           <span class="fever-small">67TH CLICK!</span>
-          <strong>SIX<br />SEVEN!</strong>
+          <strong aria-label="SIX SEVEN!">
+            <span class="fever-word fever-word--six">SIX</span>
+            <span class="fever-word fever-word--seven">SEVEN!</span>
+          </strong>
           <div class="fever-multiplier">+7</div>
           <span class="fever-timer">BONUS TO PLAYER</span>
         </div>
@@ -181,7 +177,7 @@
       <div class="click-duel">
         <div class="duel-side duel-side--player"><small>ТЫ</small><strong id="playerClicks">0</strong><span>КЛИКОВ</span></div>
         <button id="matchBallButton" class="match-ball-button" type="button" aria-label="Нажать на мяч">⚽</button>
-        <div class="duel-side duel-side--bot"><small id="botName">БОТ</small><strong id="botClicks">0</strong><span>КЛИКОВ</span><em id="botPace">ТЕМП 0.0/С</em></div>
+        <div class="duel-side duel-side--bot"><small id="botName">БОТ</small><strong id="botClicks">0</strong><span>КЛИКОВ</span></div>
         <div id="matchCountdown" class="match-countdown" hidden>3</div>
       </div>
       <div class="duel-meter" aria-hidden="true"><i id="duelMeterFill"></i><b></b></div>
@@ -215,6 +211,7 @@
       <span class="modal-eyebrow">НАСТРОЙКИ</span>
       <h2 id="settingsTitle">КОМАНДА 67</h2>
       <button id="settingsSoundButton" class="settings-row" type="button"><span>ЗВУК</span><strong id="settingsSoundValue">ВКЛЮЧЁН</strong></button>
+      <button id="settingsEventButton" class="settings-row" type="button" aria-pressed="true"><span>СОБЫТИЕ 67</span><strong id="settingsEventValue">ВКЛЮЧЕНО</strong></button>
       <button id="resetProgressButton" class="settings-row settings-row--danger" type="button"><span>СБРОСИТЬ ПРОГРЕСС</span><strong>↻</strong></button>
       <div id="resetConfirm" class="reset-confirm" hidden>
         <p>Все улучшения и открытые лиги будут удалены. Это действие нельзя отменить.</p>
