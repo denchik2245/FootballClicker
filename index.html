@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#071f18" />
+    <meta name="description" content="Команда 67 — прокачай 11 футболистов и доберись до Космической лиги." />
+    <title>Команда 67</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚽</text></svg>" />
+    <link rel="stylesheet" href="./styles.css?v=8" />
+    <script defer src="./src/data.js?v=9"></script>
+    <script defer src="./src/yandex.js?v=1"></script>
+    <script defer src="./src/audio.js?v=1"></script>
+    <script defer src="./src/game.js?v=8"></script>
+  </head>
+  <body>
+    <div class="noise" aria-hidden="true"></div>
+
+    <main id="game" class="game-shell is-loading" aria-label="Команда 67">
+      <header class="topbar">
+        <div class="brand-lockup" aria-label="Команда 67">
+          <div class="brand-ball" aria-hidden="true">⚽</div>
+          <div>
+            <span class="brand-kicker">ФУТБОЛЬНЫЙ КЛИКЕР</span>
+            <h1><span>КОМАНДА</span> <b>67</b></h1>
+          </div>
+        </div>
+
+        <div class="top-stats">
+          <div class="stat-chip stat-chip--power">
+            <span>СИЛА</span>
+            <strong id="teamPower">0</strong>
+          </div>
+          <button id="soundButton" class="icon-button" type="button" aria-label="Выключить звук" title="Звук">
+            <span class="sound-on" aria-hidden="true">♪</span>
+            <span class="sound-off" aria-hidden="true">×</span>
+          </button>
+          <button id="settingsButton" class="icon-button" type="button" aria-label="Настройки" title="Настройки">⚙</button>
+        </div>
+      </header>
+
+      <section class="league-ribbon" aria-label="Текущая лига">
+        <div class="league-badge" id="leagueBadge">1</div>
+        <div class="league-copy">
+          <span>ТЕКУЩАЯ ЛИГА</span>
+          <strong id="leagueName">Дворовая лига</strong>
+        </div>
+        <div class="league-target">
+          <span>ДО МАТЧА</span>
+          <strong id="matchTarget">520</strong>
+        </div>
+      </section>
+
+      <section id="leagueRoad" class="league-road" aria-label="Путь по лигам"></section>
+
+      <section class="main-stage">
+        <div class="stadium-lights stadium-lights--left" aria-hidden="true"></div>
+        <div class="stadium-lights stadium-lights--right" aria-hidden="true"></div>
+
+        <div id="pitch" class="pitch" aria-label="Футбольное поле">
+          <div class="pitch-grass" aria-hidden="true"></div>
+          <div class="pitch-markings" aria-hidden="true">
+            <span class="line halfway"></span>
+            <span class="circle center-circle"></span>
+            <span class="dot center-dot"></span>
+            <span class="box penalty penalty--top"></span>
+            <span class="box goalbox goalbox--top"></span>
+            <span class="box penalty penalty--bottom"></span>
+            <span class="box goalbox goalbox--bottom"></span>
+          </div>
+
+          <div id="players" class="players" role="group" aria-label="Состав команды"></div>
+
+          <div id="tapBurstLayer" class="tap-burst-layer" aria-hidden="true"></div>
+          <div id="boostPill" class="boost-pill" hidden>
+            <span>×2</span>
+            <strong id="boostTimer">0:30</strong>
+          </div>
+        </div>
+
+        <aside class="player-panel" aria-live="polite">
+          <div class="selected-card">
+            <div id="selectedAvatar" class="selected-avatar" aria-hidden="true"></div>
+            <div class="selected-info">
+              <span id="selectedPosition" class="position-label">НАПАДАЮЩИЙ</span>
+              <h2 id="selectedName">РАКЕТА</h2>
+              <div class="tier-line">
+                <span id="selectedTier">НОВИЧОК</span>
+                <span class="rating-flag"><small>РЕЙТИНГ</small><b id="selectedRating">42</b></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="progress-block">
+            <div class="progress-copy">
+              <span id="progressLabel">КЛИКИ ДО УЛУЧШЕНИЯ</span>
+              <strong><span id="progressCurrent">0</span> / <span id="progressGoal">50</span></strong>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div id="progressFill" class="progress-fill"></div>
+              <div id="progressMarker" class="progress-marker">67</div>
+            </div>
+            <div id="nextTierText" class="next-tier-text">СЛЕДУЮЩИЙ УРОВЕНЬ: ЛЮБИТЕЛЬ · ОСТАЛОСЬ 50</div>
+          </div>
+
+          <div id="playerPath" class="player-path" aria-label="Путь развития футболиста"></div>
+
+          <button id="matchButton" class="train-button match-main-button" type="button" disabled>
+            <span class="train-button__shadow"></span>
+            <span class="train-button__content">
+              <span class="train-ball" aria-hidden="true">🏆</span>
+              <span>
+                <strong>ИГРАТЬ МАТЧ</strong>
+                <small id="matchButtonHint">НУЖНО 535 СИЛЫ</small>
+              </span>
+            </span>
+          </button>
+
+          <div class="action-row">
+            <button id="rewardButton" class="secondary-button secondary-button--ad" type="button">
+              <span class="ad-icon" aria-hidden="true">▶</span>
+              <span><strong>×2 К КЛИКАМ</strong><small>НА 30 СЕКУНД ЗА РЕКЛАМУ</small></span>
+            </button>
+            <div class="training-hint"><span>☝</span><strong>ПРОКАЧКА</strong><small>НАЖИМАЙ ПРЯМО НА ФУТБОЛИСТОВ</small></div>
+          </div>
+
+          <div class="achievement-shelf">
+            <div class="achievement-shelf__title"><strong>ДОСТИЖЕНИЯ</strong><span id="achievementCount">0 / 5</span></div>
+            <div id="achievementBadges" class="achievement-badges"></div>
+          </div>
+        </aside>
+      </section>
+
+      <footer class="bottom-strip">
+        <div class="tap-counter">
+          <span>ДО СОБЫТИЯ 6–7</span>
+          <div class="mini-progress"><i id="feverProgress"></i></div>
+          <strong><span id="tapsToFever">67</span></strong>
+        </div>
+        <p><span class="live-dot"></span><span>ВЫБЕРИ ФУТБОЛИСТА И НАЖИМАЙ НА НЕГО</span></p>
+      </footer>
+
+      <div id="tutorial" class="tutorial" hidden>
+        <div class="tutorial-hand" aria-hidden="true">☝</div>
+        <strong>НАЖИМАЙ НА ФУТБОЛИСТА!</strong>
+      </div>
+
+      <div id="feverOverlay" class="fever-overlay" hidden aria-live="assertive">
+        <div class="fever-rays" aria-hidden="true"></div>
+        <div class="fever-content">
+          <span class="fever-small">67TH CLICK!</span>
+          <strong>SIX<br />SEVEN!</strong>
+          <div class="fever-multiplier">+7</div>
+          <span class="fever-timer">BONUS TO PLAYER</span>
+        </div>
+      </div>
+
+      <div id="toastLayer" class="toast-layer" aria-live="polite"></div>
+    </main>
+
+    <div id="modalBackdrop" class="modal-backdrop" hidden></div>
+
+    <section id="evolutionModal" class="modal evolution-modal" hidden role="dialog" aria-modal="true" aria-labelledby="evolutionTitle">
+      <div class="modal-confetti" aria-hidden="true"></div>
+      <span class="modal-eyebrow">НОВЫЙ УРОВЕНЬ!</span>
+      <div id="evolutionAvatar" class="evolution-avatar"></div>
+      <h2 id="evolutionTitle">РАКЕТА</h2>
+      <div class="evolution-tier"><span id="evolutionTier">ПРОФИ</span><b id="evolutionRating">67</b></div>
+      <p>Сила команды выросла!</p>
+      <button id="evolutionContinue" class="modal-button" type="button">КРУТО!</button>
+    </section>
+
+    <section id="matchModal" class="modal match-modal" hidden role="dialog" aria-modal="true" aria-labelledby="matchTitle">
+      <span class="modal-eyebrow">МАТЧ ЛИГИ</span>
+      <h2 id="matchTitle">КОМАНДА 67 <span>ПРОТИВ</span> ДИКИХ БУТС</h2>
+      <div class="match-headline">
+        <div><small>ТАЙМ</small><strong id="periodNumber">1 / 2</strong></div>
+        <div class="match-score"><small>СЧЁТ</small><strong id="matchScore">0 : 0</strong></div>
+        <div><small>ВРЕМЯ</small><strong id="periodTimer">30.0</strong></div>
+      </div>
+      <div class="click-duel">
+        <div class="duel-side duel-side--player"><small>ТЫ</small><strong id="playerClicks">0</strong><span>КЛИКОВ</span></div>
+        <button id="matchBallButton" class="match-ball-button" type="button" aria-label="Нажать на мяч">⚽</button>
+        <div class="duel-side duel-side--bot"><small id="botName">БОТ</small><strong id="botClicks">0</strong><span>КЛИКОВ</span><em id="botPace">ТЕМП 0.0/С</em></div>
+        <div id="matchCountdown" class="match-countdown" hidden>3</div>
+      </div>
+      <div class="duel-meter" aria-hidden="true"><i id="duelMeterFill"></i><b></b></div>
+      <p id="matchComment">НАЖИМАЙ НА МЯЧ БЫСТРЕЕ БОТА!</p>
+      <button id="matchContinue" class="modal-button" type="button" hidden>ВТОРОЙ ТАЙМ</button>
+      <div id="cupCelebration" class="cup-celebration" hidden aria-live="assertive">
+        <div class="cup-rays"></div>
+        <div class="cup-confetti" aria-hidden="true">◆ ● ★ ◆ ● ★ ◆ ● ★</div>
+        <div class="cup-team" aria-hidden="true"><span>🙌</span><span>🙌</span><span>🙌</span></div>
+        <div class="raised-cup" aria-hidden="true">🏆</div>
+        <strong>КУБОК НАШ!</strong>
+        <small>НОВАЯ ЛИГА ОТКРЫТА</small>
+      </div>
+    </section>
+
+    <div id="achievementPopup" class="achievement-popup" hidden aria-live="assertive">
+      <span id="achievementPopupIcon">🔥</span>
+      <div><small>НОВОЕ ДОСТИЖЕНИЕ</small><strong id="achievementPopupName">РАЗОГРЕВ</strong><p id="achievementPopupText">Сделано 100 кликов</p></div>
+    </div>
+
+    <section id="dailyModal" class="modal daily-modal" hidden role="dialog" aria-modal="true" aria-labelledby="dailyTitle">
+      <span class="modal-emoji" aria-hidden="true">🎁</span>
+      <span class="modal-eyebrow">ПОДАРОК ДНЯ</span>
+      <h2 id="dailyTitle">+67</h2>
+      <p>Клики получит выбранный футболист.</p>
+      <button id="dailyClaim" class="modal-button" type="button">ЗАБРАТЬ ПОДАРОК</button>
+    </section>
+
+    <section id="settingsModal" class="modal settings-modal" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <span class="modal-emoji" aria-hidden="true">⚙</span>
+      <span class="modal-eyebrow">НАСТРОЙКИ</span>
+      <h2 id="settingsTitle">КОМАНДА 67</h2>
+      <button id="settingsSoundButton" class="settings-row" type="button"><span>ЗВУК</span><strong id="settingsSoundValue">ВКЛЮЧЁН</strong></button>
+      <button id="resetProgressButton" class="settings-row settings-row--danger" type="button"><span>СБРОСИТЬ ПРОГРЕСС</span><strong>↻</strong></button>
+      <div id="resetConfirm" class="reset-confirm" hidden>
+        <p>Все улучшения и открытые лиги будут удалены. Это действие нельзя отменить.</p>
+        <div class="modal-actions">
+          <button id="resetCancelButton" class="modal-button modal-button--plain" type="button">ОТМЕНА</button>
+          <button id="resetConfirmButton" class="modal-button modal-button--danger" type="button">СБРОСИТЬ</button>
+        </div>
+      </div>
+      <button id="settingsCloseButton" class="modal-button" type="button">ГОТОВО</button>
+    </section>
+
+    <div id="loadingScreen" class="loading-screen">
+      <div class="loading-logo">
+        <span>⚽</span>
+        <strong>КОМАНДА <b>67</b></strong>
+      </div>
+      <div class="loading-track"><i></i></div>
+    </div>
+  </body>
+</html>
